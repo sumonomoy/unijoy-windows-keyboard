@@ -134,5 +134,5 @@ foreach ($arch in $Architectures) {
 
 if (Test-Path $stageRoot) { Remove-Item -Recurse -Force $stageRoot }
 Write-Host "`nAll Microsoft Store MSIX packages created in: $distDir"
-Write-Host "Note: Microsoft Partner Center signs uploaded MSIX packages automatically for free — do NOT self-sign before uploading to Partner Center."
+Write-Host "Note: Microsoft Partner Center signs uploaded MSIX packages automatically for free - do NOT self-sign before uploading to Partner Center."
 

@@ -55,7 +55,7 @@ jobs:
           INPUT_DISPLAY_NAME: ${{ inputs.display_name }}
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          powershell -ExecutionPolicy Bypass -File .\store\build-msix.ps1 `
+          & .\store\build-msix.ps1 `
             -IdentityName $env:INPUT_IDENTITY_NAME `
             -Publisher $env:INPUT_PUBLISHER `
             -PublisherDisplayName $env:INPUT_PUBLISHER_DISPLAY_NAME `
