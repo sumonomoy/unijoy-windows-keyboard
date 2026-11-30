@@ -5,6 +5,12 @@
 bin/
 obj/
 dist/
+*.msix
+*.msixbundle
+*.msixupload
+store/partner-center.json
+store/STORE_LISTING_DATA.md
+store/listing-assets/
 
 # Visual Studio / Rider / VS Code user files
 .vs/

@@ -25,7 +25,7 @@ namespace UnijoyKeyboard
             _engine = engine;
 
             Text = "Unijoy Keyboard — Settings";
-            Size = new Size(560, 520);
+            Size = new Size(610, 520);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -65,7 +65,7 @@ namespace UnijoyKeyboard
             {
                 Text = "Language Toggle Shortcut (EN <-> বাং)",
                 Location = new Point(16, 64),
-                Size = new Size(512, 82),
+                Size = new Size(562, 82),
                 Font = new Font("Segoe UI Semibold", 9.5f, FontStyle.Bold)
             };
 
@@ -95,18 +95,29 @@ namespace UnijoyKeyboard
             {
                 Text = "Startup && Unijoy Typing Preferences",
                 Location = new Point(16, 156),
-                Size = new Size(512, 178),
+                Size = new Size(562, 178),
                 Font = new Font("Segoe UI Semibold", 9.5f, FontStyle.Bold)
             };
 
+            bool isMsix = InstallerManager.IsRunningAsMsixPackage();
             _chkStartWithWindows = new CheckBox
             {
-                Text = "Start Unijoy Keyboard automatically when Windows starts",
+                Text = isMsix
+                    ? "Start automatically with Windows (opens Windows Startup Apps settings)"
+                    : "Start Unijoy Keyboard automatically when Windows starts",
                 Font = new Font("Segoe UI", 9.25f),
                 AutoSize = true,
                 Location = new Point(16, 28),
-                Checked = AppConfig.IsStartWithWindowsEnabled()
+                Checked = isMsix ? true : AppConfig.IsStartWithWindowsEnabled()
             };
+            if (isMsix)
+            {
+                _chkStartWithWindows.Click += (s, e) =>
+                {
+                    _chkStartWithWindows.Checked = true;
+                    AppConfig.OpenWindowsStartupSettings();
+                };
+            }
 
             _chkStartInBengali = new CheckBox
             {
@@ -155,7 +166,7 @@ namespace UnijoyKeyboard
             {
                 Text = "Test Typing Area (Strict Unicode Order)",
                 Location = new Point(16, 344),
-                Size = new Size(512, 86),
+                Size = new Size(562, 86),
                 Font = new Font("Segoe UI Semibold", 9.5f, FontStyle.Bold)
             };
 
@@ -170,7 +181,7 @@ namespace UnijoyKeyboard
             var btnQuickToggle = new Button
             {
                 Text = "Switch Mode",
-                Location = new Point(404, 17),
+                Location = new Point(454, 17),
                 Size = new Size(94, 24),
                 Font = new Font("Segoe UI", 8.5f),
                 UseVisualStyleBackColor = true
@@ -184,7 +195,7 @@ namespace UnijoyKeyboard
             _testTypingBox = new TextBox
             {
                 Location = new Point(14, 46),
-                Size = new Size(484, 28),
+                Size = new Size(534, 28),
                 Font = new Font("Nirmala UI", 11f)
             };
 
@@ -196,7 +207,7 @@ namespace UnijoyKeyboard
             var btnSave = new Button
             {
                 Text = "Save && Apply",
-                Location = new Point(332, 440),
+                Location = new Point(382, 440),
                 Size = new Size(100, 32),
                 BackColor = Color.FromArgb(5, 150, 105),
                 ForeColor = Color.White,
@@ -209,7 +220,7 @@ namespace UnijoyKeyboard
             var btnCancel = new Button
             {
                 Text = "Cancel",
-                Location = new Point(440, 440),
+                Location = new Point(490, 440),
                 Size = new Size(88, 32),
                 UseVisualStyleBackColor = true
             };
@@ -257,7 +268,10 @@ namespace UnijoyKeyboard
             _config.LeftAltAsAltGr = _chkLeftAltAsAltGr.Checked;
 
             _config.Save();
-            AppConfig.SetStartWithWindows(_chkStartWithWindows.Checked);
+            if (!InstallerManager.IsRunningAsMsixPackage())
+            {
+                AppConfig.SetStartWithWindows(_chkStartWithWindows.Checked);
+            }
             _engine.UpdateConfig(_config);
 
             DialogResult = DialogResult.OK;

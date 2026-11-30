@@ -1,0 +1,71 @@
+name: Build Microsoft Store MSIX Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: "Partner Center Package/Identity/Name (e.g. 12345Publisher.UnijoyKeyboard)"
+        required: true
+        type: string
+      publisher:
+        description: "Partner Center Package/Identity/Publisher (e.g. CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX)"
+        required: true
+        type: string
+      publisher_display_name:
+        description: "Partner Center PublisherDisplayName (exact verified name shown in Partner Center)"
+        required: true
+        type: string
+      display_name:
+        description: "Reserved App Display Name in Partner Center"
+        required: true
+        default: "Unijoy Keyboard (bn-BD)"
+        type: string
+      version:
+        description: "Package Version (4-part X.Y.Z.0, last digit must be 0 for Store)"
+        required: true
+        default: "1.0.0.0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package-msix:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build base executables and run self-test
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\build.ps1
+          .\UnijoyKeyboard.exe --self-test | Out-Host
+          if ($LASTEXITCODE -ne 0) {
+            throw "Self-test failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Package x64 and x86 MSIX for Microsoft Store
+        shell: pwsh
+        env:
+          INPUT_IDENTITY_NAME: ${{ inputs.identity_name }}
+          INPUT_PUBLISHER: ${{ inputs.publisher }}
+          INPUT_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name }}
+          INPUT_DISPLAY_NAME: ${{ inputs.display_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          powershell -ExecutionPolicy Bypass -File .\store\build-msix.ps1 `
+            -IdentityName $env:INPUT_IDENTITY_NAME `
+            -Publisher $env:INPUT_PUBLISHER `
+            -PublisherDisplayName $env:INPUT_PUBLISHER_DISPLAY_NAME `
+            -DisplayName $env:INPUT_DISPLAY_NAME `
+            -Version $env:INPUT_VERSION
+
+      - name: Upload Store MSIX Packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: UnijoyKeyboard-MicrosoftStore-MSIX-${{ inputs.version }}
+          path: |
+            store/dist/*.msix
+

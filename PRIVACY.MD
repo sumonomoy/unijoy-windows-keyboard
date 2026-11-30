@@ -16,3 +16,4 @@ Any user preferences (such as startup behavior or typing options) are stored loc
 ## 4. Contact
 If you have questions about this Privacy Policy, please open an issue at:
 https://github.com/sumonomoy/unijoy-windows-keyboard/issues
+

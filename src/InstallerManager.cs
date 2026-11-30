@@ -18,9 +18,28 @@ namespace UnijoyKeyboard
 
         [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
         private static extern uint RegisterWindowMessage(string lpString);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = false)]
+        private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, StringBuilder packageFullName);
+
+        private const int APPMODEL_ERROR_NO_PACKAGE = 15700;
         private const string RegistryRunPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string RegistryUninstallPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\UnijoyKeyboard";
         private const string AppRegistryName = "UnijoyKeyboard";
+
+        public static bool IsRunningAsMsixPackage()
+        {
+            try
+            {
+                uint length = 0;
+                int result = GetCurrentPackageFullName(ref length, null);
+                return result != APPMODEL_ERROR_NO_PACKAGE && length > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         public static string GetInstallDirectory()
         {
@@ -332,7 +351,7 @@ namespace UnijoyKeyboard
                     if (key == null) return;
                     key.SetValue("DisplayName", "Unijoy Keyboard (bn-BD)");
                     key.SetValue("DisplayVersion", "1.0.0");
-                    key.SetValue("Publisher", "Unijoy");
+                    key.SetValue("Publisher", "Hasan Sumon");
                     key.SetValue("DisplayIcon", targetExe + ",0");
                     key.SetValue("InstallLocation", installDir);
                     key.SetValue("UninstallString", "\"" + targetExe + "\" --uninstall");

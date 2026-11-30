@@ -38,6 +38,35 @@ namespace UnijoyKeyboard
             return Path.Combine(dir, "config.ini");
         }
 
+        public static bool ConfigFileExists()
+        {
+            try
+            {
+                string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+                string path = Path.Combine(appData, "UnijoyKeyboard", "config.ini");
+                return File.Exists(path);
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
+        public static void OpenWindowsStartupSettings()
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = "ms-settings:startupapps",
+                    UseShellExecute = true
+                });
+            }
+            catch
+            {
+            }
+        }
+
         public static AppConfig Load()
         {
             var cfg = new AppConfig();

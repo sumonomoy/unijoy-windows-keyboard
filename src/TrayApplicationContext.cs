@@ -30,6 +30,7 @@ namespace UnijoyKeyboard
 
         public TrayApplicationContext()
         {
+            bool isFirstRun = !AppConfig.ConfigFileExists();
             _config = AppConfig.Load();
             _layout = AvroLayoutParser.LoadDefaultOrCustom(_config.CustomLayoutPath);
             _engine = new KeyboardHookEngine(_config, _layout);
@@ -53,6 +54,25 @@ namespace UnijoyKeyboard
 
             _engine.Start();
             UpdateTrayState();
+
+            if (isFirstRun)
+            {
+                _config.Save();
+                if (InstallerManager.IsRunningAsMsixPackage())
+                {
+                    try
+                    {
+                        _notifyIcon.ShowBalloonTip(
+                            4000,
+                            "Unijoy Keyboard (bn-BD) is active",
+                            "Press Ctrl + Space or left-click the EN / বাং tray icon to switch languages. Right-click the tray icon for Settings & Layout.",
+                            ToolTipIcon.Info);
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
         }
 
         private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
@@ -103,18 +123,30 @@ namespace UnijoyKeyboard
                 _engine.UpdateConfig(_config);
             };
 
-            _menuStartWithWindows = new ToolStripMenuItem("Start with Windows")
+            bool isMsix = InstallerManager.IsRunningAsMsixPackage();
+
+            _menuStartWithWindows = new ToolStripMenuItem(isMsix ? "Startup Apps Settings..." : "Start with Windows")
             {
-                Checked = AppConfig.IsStartWithWindowsEnabled()
+                Checked = !isMsix && AppConfig.IsStartWithWindowsEnabled()
             };
             _menuStartWithWindows.Click += (s, e) =>
             {
-                bool target = !_menuStartWithWindows.Checked;
-                AppConfig.SetStartWithWindows(target);
-                _menuStartWithWindows.Checked = AppConfig.IsStartWithWindowsEnabled();
+                if (InstallerManager.IsRunningAsMsixPackage())
+                {
+                    AppConfig.OpenWindowsStartupSettings();
+                }
+                else
+                {
+                    bool target = !_menuStartWithWindows.Checked;
+                    AppConfig.SetStartWithWindows(target);
+                    _menuStartWithWindows.Checked = AppConfig.IsStartWithWindowsEnabled();
+                }
             };
 
-            _menuInstallApp = new ToolStripMenuItem("Install / Manage Installation...");
+            _menuInstallApp = new ToolStripMenuItem("Install / Manage Installation...")
+            {
+                Visible = !isMsix
+            };
             _menuInstallApp.Click += (s, e) => ShowInstaller();
 
             var itemSettings = new ToolStripMenuItem("Settings...");
@@ -183,11 +215,16 @@ namespace UnijoyKeyboard
             _menuModeBengali.Checked = isBn;
             _menuModeEnglish.Checked = !isBn;
 
+            bool isMsix = InstallerManager.IsRunningAsMsixPackage();
             _menuSmartVowel.Checked = _config.SmartVowelForming;
-            _menuStartWithWindows.Checked = AppConfig.IsStartWithWindowsEnabled();
-            _menuInstallApp.Text = InstallerManager.IsInstalled()
-                ? "Manage / Uninstall Installation..."
-                : "Install Application to Windows...";
+            _menuStartWithWindows.Checked = !isMsix && AppConfig.IsStartWithWindowsEnabled();
+            _menuInstallApp.Visible = !isMsix;
+            if (!isMsix)
+            {
+                _menuInstallApp.Text = InstallerManager.IsInstalled()
+                    ? "Manage / Uninstall Installation..."
+                    : "Install Application to Windows...";
+            }
         }
 
         private void PromptLoadCustomLayout()

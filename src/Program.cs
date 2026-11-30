@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Unijoy Keyboard")]
 [assembly: AssemblyDescription("Lightweight Windows System Tray Bengali (bn-BD) Keyboard for Unijoy (.avrolayout)")]
-[assembly: AssemblyCompany("Unijoy")]
+[assembly: AssemblyCompany("Hasan Sumon")]
 [assembly: AssemblyProduct("Unijoy Keyboard")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
@@ -44,7 +44,19 @@ namespace UnijoyKeyboard
 
             if (firstArg == "--install-silent" || firstArg == "/s" || firstArg == "/silent")
             {
-                InstallerManager.Install(true, true, true, true);
+                bool launch = true;
+                if (args != null)
+                {
+                    foreach (string arg in args)
+                    {
+                        string a = (arg ?? "").Trim().ToLowerInvariant();
+                        if (a == "--no-launch" || a == "/norestart")
+                        {
+                            launch = false;
+                        }
+                    }
+                }
+                InstallerManager.Install(true, true, true, launch);
                 return 0;
             }
 
@@ -60,9 +72,10 @@ namespace UnijoyKeyboard
                 return 0;
             }
 
-            if (firstArg == "--install" ||
-                exeName.IndexOf("Setup", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                exeName.IndexOf("Installer", StringComparison.OrdinalIgnoreCase) >= 0)
+            if (!InstallerManager.IsRunningAsMsixPackage() &&
+                (firstArg == "--install" ||
+                 exeName.IndexOf("Setup", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 exeName.IndexOf("Installer", StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 using (Icon appIcon = TrayIconGenerator.CreateModeIcon(true))
                 using (var installerForm = new InstallerForm(appIcon))
@@ -74,7 +87,7 @@ namespace UnijoyKeyboard
 
             // If already installed in %LOCALAPPDATA%\Programs\UnijoyKeyboard and user launches from project folder,
             // update the installed executable and launch from the installed location
-            if (InstallerManager.IsInstalled() && !InstallerManager.IsRunningFromInstallDir())
+            if (!InstallerManager.IsRunningAsMsixPackage() && InstallerManager.IsInstalled() && !InstallerManager.IsRunningFromInstallDir())
             {
                 try
                 {
